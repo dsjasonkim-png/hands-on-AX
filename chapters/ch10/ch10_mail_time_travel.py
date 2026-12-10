@@ -12,7 +12,7 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import interrupt, Command
 
-llm = init_chat_model("gpt-4o-mini")   # .env의 OPENAI_API_KEY를 씁니다
+llm = init_chat_model("gpt-6-luna", reasoning_effort="none")   # .env의 OPENAI_API_KEY를 씁니다
 
 class EmailState(TypedDict):
     topic: str

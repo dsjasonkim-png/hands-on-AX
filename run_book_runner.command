@@ -5,15 +5,15 @@
 cd "$(dirname "$0")" || exit 1
 
 PY=""
-for cand in python3.12 python3.13 python3.11 python3; do
-  if command -v "$cand" >/dev/null 2>&1 && "$cand" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null; then
+for cand in python3.12 python3; do
+  if command -v "$cand" >/dev/null 2>&1 && "$cand" -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 12) else 1)' 2>/dev/null; then
     PY="$cand"; break
   fi
 done
 
 if [ ! -x .venv_runner/bin/python ]; then
   if [ -z "$PY" ]; then
-    echo "파이썬 3.11 이상을 찾지 못했습니다. https://www.python.org 에서 3.12를 설치한 뒤 다시 실행하세요."
+    echo "파이썬 3.12를 찾지 못했습니다. https://www.python.org 에서 3.12를 설치한 뒤 다시 실행하세요."
     read -r -p "Enter를 누르면 창을 닫습니다." _; exit 1
   fi
   echo "[1/2] 가상 환경 .venv_runner 만드는 중 ($PY)"

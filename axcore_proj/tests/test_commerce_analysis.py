@@ -215,7 +215,7 @@ def test_cautious_review_on_clear_cause_stays_with_human(tmp_path):
 
 
 def test_empty_period_is_filled_by_code_and_committed(tmp_path):
-    """실제 모델(gpt-4.1-mini)이 3회 내내 기간을 비워 실패한 사례. 기간은 코드가 이미 알고 있으므로 재시도 예산을 쓰지 않는다."""
+    """처음 쓴 실제 모델이 3회 내내 기간을 비워 실패한 사례. 기간은 코드가 이미 알고 있으므로 재시도 예산을 쓰지 않는다."""
     decide = lambda ctx: fake_decide(ctx).model_copy(update={"current_month": None, "base_month": None})
     out = start(build_graph(make_spec(report_dir=tmp_path, decide=decide), Ledger()),
                 Trigger(**req("P", "지난달 매출이 왜 떨어졌어?", "2026-05-03")))
@@ -225,7 +225,7 @@ def test_empty_period_is_filled_by_code_and_committed(tmp_path):
 
 def test_all_errors_come_back_at_once_even_with_wrong_period(spec):
     """기간이 틀려도 코드가 정한 기간으로 나머지를 확인한다. 모델이 기간 오류만 보고 예산을 다 쓰지 않게 한다.
-    실제 모델(gpt-4.1-mini, CA-001)은 웹 매출에 결제 실패 주문까지 더했다."""
+    처음 쓴 실제 모델(CA-001)은 웹 매출에 결제 실패 주문까지 더했다."""
     d, inp = made_up(spec, "2026-05-03", current_month="2026-05", base_month="2026-04", primary_channel="app")
     d.metrics.append(MetricValue(metric="revenue", channel="web", base=13_373_880, current=5_602_120))
     msg = " / ".join(spec.verify(d, inp))

@@ -7,14 +7,12 @@ REM   run_book_runner.bat --port 9000   use another port
 
 set "VPY=.venv_runner\Scripts\python.exe"
 if exist "%VPY%" goto have_venv
-echo [1/3] Finding Python 3.11 or newer
+echo [1/3] Finding Python 3.12
 set "PYEXE="
 py -3.12 -c "import sys" >nul 2>&1 && set "PYEXE=py -3.12"
-if not defined PYEXE py -3.13 -c "import sys" >nul 2>&1 && set "PYEXE=py -3.13"
-if not defined PYEXE py -3.11 -c "import sys" >nul 2>&1 && set "PYEXE=py -3.11"
-if not defined PYEXE python -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)" >nul 2>&1 && set "PYEXE=python"
+if not defined PYEXE python -c "import sys; sys.exit(0 if sys.version_info[:2] == (3, 12) else 1)" >nul 2>&1 && set "PYEXE=python"
 if not defined PYEXE (
-  echo     Python 3.11 or newer not found. Install Python 3.12 from python.org and run this file again.
+  echo     Python 3.12 not found. Install Python 3.12 from python.org and run this file again.
   goto end
 )
 echo [2/3] Creating virtual environment .venv_runner with %PYEXE%

@@ -7,7 +7,7 @@
 
 ## 준비물
 
-- 파이썬 3.11 이상 (3.12 권장) — <https://www.python.org/downloads/>
+- 파이썬 3.12 — <https://www.python.org/downloads/>
   - Windows에서 설치할 때 **Add python.exe to PATH**에 체크합니다.
 - OpenAI API 키 (2~18장) — <https://platform.openai.com/api-keys>
 - 키가 없어도 **가짜 모델** 모드로 실행 흐름은 볼 수 있습니다.

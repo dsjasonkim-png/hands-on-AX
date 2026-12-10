@@ -107,7 +107,7 @@ def _pick_tool(tools: list[dict], user: str) -> dict:
 class FakeChat(BaseChatModel):
     """도구를 한 번 부르고 결과를 옮겨 답하는 가짜 모델."""
 
-    model_name: str = "fake"      # 요청한 모델 이름(gpt-4o-mini 등)을 그대로 둔다
+    model_name: str = "fake"      # 요청한 모델 이름(gpt-6-luna 등)을 그대로 둔다
     bound_tools: list = []
     tool_choice: Any = None
     response_schema: Any = None   # 제공자 구조화 출력(response_format=json_schema)으로 묶였을 때의 스키마
