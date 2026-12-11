@@ -232,3 +232,13 @@ def test_needs_review_with_total_requires_claim_amount():
     assert any("정산 금액(claim_amount)이 없음" in e for e in spec.verify(no_claim(None), inp))
     unreadable = no_claim(None).model_copy(update={"total": None, "total_line": None})   # 금액을 아예 못 읽었으면 그대로 사람에게
     assert not any("claim_amount" in e for e in spec.verify(unreadable, inp))
+
+def test_policy_source_with_prefix_is_accepted():
+    """실제 모델 실행에서 나온 경우: RC-003에서 근거 출처를 '정책 EXP-03'으로 세 번 내리 적어 실패."""
+    spec = make_spec(ocr=CachedOCR(None), register=ExpenseRegister())
+    inp = spec.load_input(trig("P1", "R003_stationery.png", purpose="사무용품"))
+    def with_source(src):
+        return ReceiptDecision(status="needs_review", summary="합계 불일치", evidence=[{"source": src, "locator": "", "quote": "합계"}])
+    assert not any("근거 출처" in e for e in spec.verify(with_source("정책 EXP-03"), inp))
+    assert any("근거 출처" in e for e in spec.verify(with_source("request"), inp))   # 정책 ID가 없으면 그대로 돌려보낸다
+    assert any("근거 출처" in e for e in spec.verify(with_source("EXP-0001"), inp))   # 정산 대장 참조는 정책 ID가 아니다

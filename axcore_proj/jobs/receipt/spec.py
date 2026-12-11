@@ -33,6 +33,13 @@ def squash(s: str) -> str:
 
 BIZ_NO = re.compile(r"\d{3}-?\d{2}-?\d{5}")
 DATETIME = re.compile(r"(\d{4})[-./](\d{1,2})[-./](\d{1,2})\s*(\d{1,2}):(\d{2})")
+POLICY_ID = re.compile(r"EXP-\d{2}(?!\d)")
+
+
+def policy_id(source: str) -> str:
+    """근거 출처를 '정책 EXP-03'처럼 앞말을 붙여 적어도 정책 ID만 뽑아 비교한다."""
+    m = POLICY_ID.search(source or "")
+    return m.group(0) if m else source
 
 
 def biz_key(s: str) -> str:
@@ -146,7 +153,7 @@ def make_spec(ocr: OCREngine | None = None, register: ExpenseRegister | None = N
                 elif e.quote and squash(e.quote) not in squash(lines[e.locator]):
                     errors.append(f"{e.locator} 인용문이 원문과 다름: '{e.quote}'. "
                                   f"원문은 '{lines[e.locator]}'이니 고치지 말고 그대로 옮길 것")
-            elif e.source not in POLICIES:   # 쓸 수 있는 출처를 함께 알려 줘야 모델이 고친다
+            elif policy_id(e.source) not in POLICIES:   # 쓸 수 있는 출처를 함께 알려 줘야 모델이 고친다
                 errors.append(f"없는 근거 출처: {e.source}. 출처는 ocr(OCR 줄) 또는 정책 ID({', '.join(POLICIES)})만 쓴다. "
                               "되물어 받은 참석자는 근거가 아니라 attendees에 적는다")
         for it in d.items:
