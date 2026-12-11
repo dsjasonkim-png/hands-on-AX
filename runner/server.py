@@ -289,8 +289,8 @@ def free_port(start: int) -> int:
 
 def main():
     global PORT
-    if sys.version_info < (3, 11):
-        print(f"[경고] 지금 파이썬은 {sys.version.split()[0]}입니다. 예제 일부가 3.11 이상에서만 동작합니다(3.12 권장).")
+    if sys.version_info[:2] != (3, 12):
+        print(f"[경고] 지금 파이썬은 {sys.version.split()[0]}입니다. 예제는 파이썬 3.12 기준으로 맞춰 두었습니다.")
     ap = argparse.ArgumentParser(description="Hands-on AX 예제 실행기")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")

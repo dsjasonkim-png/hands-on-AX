@@ -43,6 +43,7 @@ def main() -> None:
     graph = build_graph(spec, Ledger(RUNTIME / "ledger.json"))
 
     for rid, image, purpose, replies in CASES:
+        replies = list(replies)   # CASES는 eval_cases도 쓰므로 복사본에서 꺼낸다
         print(f"\n━━ {rid} · {Path(image).name} · {purpose}")
         out = start(graph, Trigger(request_id=rid, payload={"image": str(SAMPLES / image), "purpose": purpose,
                                                              "submitter": "영업팀 홍OO"}))

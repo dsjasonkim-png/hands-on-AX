@@ -21,6 +21,10 @@ if [ ! -x .venv_runner/bin/python ]; then
 fi
 
 VPY=.venv_runner/bin/python
+if ! "$VPY" -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 12) else 1)' 2>/dev/null; then
+  echo ".venv_runner가 파이썬 3.12가 아닌 버전으로 만들어져 있습니다. .venv_runner 폴더를 지우고 다시 실행하세요."
+  read -r -p "Enter를 누르면 창을 닫습니다." _; exit 1
+fi
 if ! cmp -s requirements.txt .venv_runner/installed.txt; then
   echo "[2/2] 패키지 설치 중 (처음 한 번만, 진행 상황이 아래에 나옵니다)"
   if ! "$VPY" runner/install.py; then

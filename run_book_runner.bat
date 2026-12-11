@@ -23,6 +23,11 @@ if not exist "%VPY%" (
 )
 
 :have_venv
+"%VPY%" -c "import sys; sys.exit(0 if sys.version_info[:2] == (3, 12) else 1)" >nul 2>&1
+if errorlevel 1 (
+  echo     .venv_runner was made with a Python other than 3.12. Delete the .venv_runner folder and run this file again.
+  goto end
+)
 if exist ".venv_runner\installed.txt" fc /b requirements.txt .venv_runner\installed.txt >nul 2>&1 && goto run
 echo [3/3] Installing packages - first run only. Progress is shown below.
 set "PYTHONUTF8=1"

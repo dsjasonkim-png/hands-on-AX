@@ -56,6 +56,7 @@ def main() -> None:
     graph = build_graph(make_spec(review_dir=RUNTIME / "reviews", model=model), Ledger(RUNTIME / "ledger.json"))
 
     for rid, payload, replies in CASES:
+        replies = list(replies)   # CASES는 eval_cases도 쓰므로 복사본에서 꺼낸다
         src = payload.get("text_path") or payload.get("image")
         label = Path(src).name if src else payload["text"].splitlines()[0][:20] + " (텍스트)"
         print(f"\n━━ {rid} · {label}")

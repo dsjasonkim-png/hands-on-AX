@@ -60,7 +60,10 @@ def main() -> None:
     LEDGER.clear()
     msgs = submit(agent, monitor)
     print("  모델:", msgs[-1].content.splitlines()[0])
-    msgs = submit(agent, monitor, msgs, reply="신규 입사자 업무용입니다.")
+    if LEDGER:   # 사유를 묻지 않고 바로 등록했으면 답할 질문이 없다
+        print("  (사유를 묻지 않고 바로 등록함)")
+    else:
+        msgs = submit(agent, monitor, msgs, reply="신규 입사자 업무용입니다.")
     print("  대장:", LEDGER)
 
     print("② 응답이 늦어 같은 신청서를 한 번 더 보낸다")
