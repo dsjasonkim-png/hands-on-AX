@@ -175,6 +175,9 @@ def make_spec(ocr: OCREngine | None = None, register: ExpenseRegister | None = N
                 errors.append(f"정산 대장에 같은 영수증({row['ref']})이 있는데 completed로 판단함")
             if inp["purpose"] == "회의 식비" and not d.attendees:
                 errors.append("회의 식비인데 참석자 없이 completed로 판단함")
+        if d.status == "needs_review" and d.total is not None and d.claim_amount is None:   # 담당자가 승인할 금액이 있어야 한다
+            errors.append(f"합계 {d.total:,}원을 읽었는데 정산 금액(claim_amount)이 없음. 정책을 적용한 금액을 적을 것"
+                          "(정산하지 않으면 0, 한도를 넘으면 한도까지)")
         if inp["purpose"] == "회의 식비" and d.attendees and d.claim_amount is not None:
             cap = MEAL_LIMIT_PER_PERSON * len(d.attendees)   # EXP-02 한도 계산은 코드가 한다
             if d.claim_amount > cap:

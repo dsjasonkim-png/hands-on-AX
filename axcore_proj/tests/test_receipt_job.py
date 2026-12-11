@@ -219,3 +219,16 @@ def test_misread_business_no_still_matches_duplicate_key():
     assert register.rows[0]["merchant_key"] == "2148810293"
     out = start(graph, trig("P2", "R002_meeting_meal.png", purpose="회의 식비"))   # 같은 영수증을 다시 제출
     assert out["outcome"] == "failed" and any("EXP-0001" in f for f in out["feedback"])
+
+
+def test_needs_review_with_total_requires_claim_amount():
+    """실제 모델 실행에서 나온 경우: RC-005에서 합계는 읽고 정산 금액을 비운 채 needs_review로 올려, 승인되자 금액 없이 등록됨."""
+    def no_claim(ctx):
+        return ReceiptDecision(status="needs_review", summary="금액 줄이 흐림", merchant="Z택시",
+                               total=14_000, total_line="L6", claim_amount=None, items=[],
+                               evidence=[{"source": "ocr", "locator": "L6", "quote": "합계"}])
+    spec = make_spec(ocr=CachedOCR(None), register=ExpenseRegister(), decide=no_claim)
+    inp = spec.load_input(trig("N1", "R005_taxi_blurry.png"))
+    assert any("정산 금액(claim_amount)이 없음" in e for e in spec.verify(no_claim(None), inp))
+    unreadable = no_claim(None).model_copy(update={"total": None, "total_line": None})   # 금액을 아예 못 읽었으면 그대로 사람에게
+    assert not any("claim_amount" in e for e in spec.verify(unreadable, inp))
