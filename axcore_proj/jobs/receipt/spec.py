@@ -187,9 +187,14 @@ def make_spec(ocr: OCREngine | None = None, register: ExpenseRegister | None = N
                           "(정산하지 않으면 0, 한도를 넘으면 한도까지)")
         if inp["purpose"] == "회의 식비" and d.attendees and d.claim_amount is not None:
             cap = MEAL_LIMIT_PER_PERSON * len(d.attendees)   # EXP-02 한도 계산은 코드가 한다
-            if d.claim_amount > cap:
-                errors.append(f"회의 식비 한도는 {len(d.attendees)}명 × {MEAL_LIMIT_PER_PERSON:,}원 = {cap:,}원인데 "
-                              f"정산 금액이 {d.claim_amount:,}원임")
+            if d.total is None:   # 합계를 못 읽었으면 한도만 본다
+                if d.claim_amount > cap:
+                    errors.append(f"회의 식비 한도는 {len(d.attendees)}명 × {MEAL_LIMIT_PER_PERSON:,}원 = {cap:,}원인데 "
+                                  f"정산 금액이 {d.claim_amount:,}원임")
+            elif d.claim_amount not in (0, min(cap, d.total)):   # 넘어도, 덜 적어도 돌려보낸다(0원은 정산하지 않는 경우)
+                errors.append(f"회의 식비 한도는 {len(d.attendees)}명 × {MEAL_LIMIT_PER_PERSON:,}원 = {cap:,}원, "
+                              f"영수증 합계는 {d.total:,}원이라 정산 금액은 {min(cap, d.total):,}원이어야 하는데 "
+                              f"{d.claim_amount:,}원임")
         return errors
 
     # ⑥ 승인 정책 ───────────────────────────────────────────────────────────

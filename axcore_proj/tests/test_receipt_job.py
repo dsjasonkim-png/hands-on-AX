@@ -242,3 +242,17 @@ def test_policy_source_with_prefix_is_accepted():
     assert not any("근거 출처" in e for e in spec.verify(with_source("정책 EXP-03"), inp))
     assert any("근거 출처" in e for e in spec.verify(with_source("request"), inp))   # 정책 ID가 없으면 그대로 돌려보낸다
     assert any("근거 출처" in e for e in spec.verify(with_source("EXP-0001"), inp))   # 정산 대장 참조는 정책 ID가 아니다
+
+
+def test_meal_claim_below_cap_is_sent_back():
+    """실제 모델 실행에서 나온 경우: RC-002에서 4명 한도 120,000원 대신 90,000원을 제안해 그대로 승인됨."""
+    def underpay(claim):
+        return ReceiptDecision(status="needs_review", summary="한도 초과", merchant="한빛한정식",
+                               total=126_000, total_line="L6", claim_amount=claim,
+                               attendees=["김OO", "이OO", "박OO", "최OO"],
+                               items=[], evidence=[{"source": "ocr", "locator": "L6", "quote": "합계"}])
+    spec = make_spec(ocr=CachedOCR(None), register=ExpenseRegister(), decide=underpay)
+    inp = spec.load_input(trig("M2", "R002_meeting_meal.png", purpose="회의 식비"))
+    assert any("120,000원이어야 하는데 90,000원" in e for e in spec.verify(underpay(90_000), inp))
+    assert not any("회의 식비 한도" in e for e in spec.verify(underpay(120_000), inp))
+    assert not any("회의 식비 한도" in e for e in spec.verify(underpay(0), inp))   # 정산하지 않는 0원은 다른 정책(EXP-04·06)의 몫
